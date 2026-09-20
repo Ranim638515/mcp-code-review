@@ -17,3 +17,10 @@ def get(path: str, params: dict | None = None, accept: str | None = None):
         r = client.get(url, headers=headers, params=params)
         r.raise_for_status()
         return r
+
+def post(path: str, json: dict):
+    url = f"{BASE_URL}/repos/{GITHUB_REPO}{path}"
+    with httpx.Client(timeout=20) as client:
+        r = client.post(url, headers=HEADERS, json=json)
+        r.raise_for_status()
+        return r
