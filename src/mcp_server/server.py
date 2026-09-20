@@ -1,5 +1,5 @@
 from mcp.server.fastmcp import FastMCP
-from src.mcp_server import github_client
+from src.mcp_server import github_client, analyzers
 
 mcp = FastMCP("code-review-server")
 
@@ -90,6 +90,12 @@ def post_pr_comment(pr_number: int, body: str) -> dict:
     r = github_client.post(f"/issues/{pr_number}/comments", json={"body": body})
     return {"id": r.json()["id"], "url": r.json()["html_url"]}
 
+@mcp.tool()
+def run_bandit(pr_number: int) -> list[dict]:
+    """Analyse statique Bandit des fichiers Python d'une PR (le code n'est jamais exécuté)."""
+    if pr_number < 1:
+        raise ValueError("pr_number doit être positif")
+    return analyzers.bandit_scan_pr(pr_number)
 
 if __name__ == "__main__":
     mcp.run()

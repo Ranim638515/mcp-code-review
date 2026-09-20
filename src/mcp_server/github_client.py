@@ -24,3 +24,13 @@ def post(path: str, json: dict):
         r = client.post(url, headers=HEADERS, json=json)
         r.raise_for_status()
         return r
+
+def get_file_at_ref(path: str, ref: str) -> str:
+    """Contenu brut d'un fichier à une référence donnée (branche ou SHA)."""
+    url = f"{BASE_URL}/repos/{GITHUB_REPO}/contents/{path}"
+    headers = dict(HEADERS)
+    headers["Accept"] = "application/vnd.github.raw+json"
+    with httpx.Client(timeout=20) as client:
+        r = client.get(url, headers=headers, params={"ref": ref})
+        r.raise_for_status()
+        return r.text
