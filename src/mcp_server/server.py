@@ -20,5 +20,33 @@ def list_pull_requests(state: str = "open") -> list[dict]:
         for p in r.json()
     ]
 
+MAX_DIFF_CHARS = 50_000  # limite pour ne pas saturer l'agent
+
+@mcp.tool()
+def get_pr_files(pr_number: int) -> list[dict]:
+    """Liste les fichiers modifiés par une PR (nom, statut, +/- lignes)."""
+    if pr_number < 1:
+        raise ValueError("pr_number doit être positif")
+    r = github_client.get(f"/pulls/{pr_number}/files", params={"per_page": 100})
+    return [
+        {"filename": f["filename"], "status": f["status"],
+         "additions": f["additions"], "deletions": f["deletions"]}
+        for f in r.json()
+    ]
+
+@mcp.tool()
+def get_pr_diff(pr_number: int) -> str:
+    """Renvoie le diff complet d'une PR (tronqué à 50 000 caractères)."""
+    if pr_number < 1:
+        raise ValueError("pr_number doit être positif")
+    r = github_client.get(
+        f"/pulls/{pr_number}",
+        accept="application/vnd.github.v3.diff",
+    )
+    diff = r.text
+    if len(diff) > MAX_DIFF_CHARS:
+        return diff[:MAX_DIFF_CHARS] + "\n[... diff tronqué ...]"
+    return diff
+
 if __name__ == "__main__":
     mcp.run()
