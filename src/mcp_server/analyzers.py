@@ -39,7 +39,13 @@ def bandit_scan_pr(pr_number: int) -> list[dict]:
             capture_output=True, text=True, timeout=120,
         )
         # Bandit retourne 1 quand il trouve des problèmes : c'est normal
-        data = json.loads(result.stdout or "{}")
+        if not result.stdout.strip():
+            raise RuntimeError(f"Bandit a échoué : {result.stderr[:500]}")
+        if not result.stdout.strip():
+            raise RuntimeError(f"Bandit a échoué : {result.stderr[:500]}")
+        data = json.loads(result.stdout)
+        if data.get("errors"):
+            raise RuntimeError(f"Bandit n'a pas pu analyser : {data['errors']}")        
         for issue in data.get("results", []):
             original = Path(issue["filename"]).name.replace("__", "/")
             findings.append({
